@@ -1,0 +1,1551 @@
+<!--
+=====================================================
+EMBEDDABLE PROPERTY RISK ASSESSMENT SCENARIO
+LMS-COMPATIBLE VERSION (Thinkific, etc.)
+=====================================================
+
+USAGE:
+1. Copy this entire file content
+2. Paste into your LMS HTML block or custom code area
+3. All JavaScript uses event listeners (no inline onclick)
+
+Works with: Thinkific, Teachable, Kajabi, LearnDash, etc.
+=====================================================
+-->
+
+<style>
+/* ===== SCOPED STYLES - Only affects .scenario-app ===== */
+
+.scenario-app *,
+.scenario-app *::before,
+.scenario-app *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.scenario-app {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+    padding: clamp(12px, 3vw, 20px);
+    border-radius: 12px;
+    max-width: 100%;
+    font-size: 16px;
+}
+
+.scenario-app .app-header {
+    background: linear-gradient(135deg, #2c3e50, #1a252f);
+    color: white;
+    padding: clamp(16px, 3vw, 24px);
+    border-radius: 10px;
+    margin-bottom: clamp(12px, 2vw, 20px);
+}
+
+.scenario-app .app-header h1 {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.scenario-app .scenario-title {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    opacity: 0.9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.scenario-app .difficulty-badge {
+    background: #f39c12;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.scenario-app .progress-container {
+    background: white;
+    border-radius: 8px;
+    padding: clamp(10px, 2vw, 14px);
+    margin-bottom: clamp(12px, 2vw, 20px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.scenario-app .progress-bar {
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.scenario-app .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3498db, #2ecc71);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+.scenario-app .progress-steps {
+    display: flex;
+    justify-content: space-between;
+    font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.scenario-app .progress-step {
+    color: #999;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.scenario-app .progress-step:hover {
+    background: #f0f0f0;
+}
+
+.scenario-app .progress-step.active {
+    color: #3498db;
+    font-weight: 600;
+}
+
+.scenario-app .progress-step.completed {
+    color: #2ecc71;
+}
+
+.scenario-app .nav-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: clamp(12px, 2vw, 20px);
+    flex-wrap: wrap;
+}
+
+.scenario-app .nav-tab {
+    padding: clamp(6px, 1.5vw, 10px) clamp(10px, 2vw, 14px);
+    background: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+    font-weight: 500;
+    color: #666;
+    transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    font-family: inherit;
+}
+
+.scenario-app .nav-tab:hover {
+    background: #f8f9fa;
+    color: #333;
+}
+
+.scenario-app .nav-tab.active {
+    background: #3498db;
+    color: white;
+}
+
+.scenario-app .panel {
+    display: none;
+    background: white;
+    border-radius: 10px;
+    padding: clamp(14px, 3vw, 24px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.scenario-app .panel.active {
+    display: block;
+}
+
+.scenario-app .panel h2 {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: #2c3e50;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.scenario-app .panel h3 {
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    color: #34495e;
+    margin: 18px 0 10px 0;
+}
+
+.scenario-app .info-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: clamp(12px, 2vw, 16px);
+    margin-bottom: 14px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+}
+
+.scenario-app .info-card.client-quote {
+    background: #e8f4fc;
+    border-left: 4px solid #3498db;
+    font-style: italic;
+}
+
+.scenario-app .info-card h4 {
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+    color: #666;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-style: normal;
+}
+
+.scenario-app .info-card p {
+    margin-bottom: 8px;
+}
+
+.scenario-app .info-card p:last-child {
+    margin-bottom: 0;
+}
+
+.scenario-app .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+}
+
+.scenario-app .data-table th,
+.scenario-app .data-table td {
+    padding: clamp(6px, 1.5vw, 10px);
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.scenario-app .data-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #555;
+}
+
+.scenario-app .collapsible {
+    margin-bottom: 10px;
+}
+
+.scenario-app .collapsible-header {
+    background: #f8f9fa;
+    padding: clamp(10px, 2vw, 12px) clamp(12px, 2vw, 16px);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    transition: background 0.2s;
+}
+
+.scenario-app .collapsible-header:hover {
+    background: #f0f0f0;
+}
+
+.scenario-app .collapsible-header .icon {
+    transition: transform 0.2s;
+    font-size: 0.8em;
+}
+
+.scenario-app .collapsible.open .collapsible-header .icon {
+    transform: rotate(180deg);
+}
+
+.scenario-app .collapsible-content {
+    display: none;
+    padding: clamp(12px, 2vw, 16px);
+    border: 1px solid #eee;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+}
+
+.scenario-app .collapsible.open .collapsible-content {
+    display: block;
+}
+
+.scenario-app .collapsible-content ul {
+    margin-left: 18px;
+}
+
+.scenario-app .collapsible-content li {
+    margin-bottom: 6px;
+}
+
+.scenario-app .risk-category {
+    margin-bottom: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.scenario-app .risk-category-header {
+    padding: clamp(10px, 2vw, 14px) clamp(12px, 2vw, 16px);
+    color: white;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+}
+
+.scenario-app .risk-category.acquisition .risk-category-header { background: #e74c3c; }
+.scenario-app .risk-category.finance .risk-category-header { background: #3498db; }
+.scenario-app .risk-category.construction .risk-category-header { background: #f39c12; }
+.scenario-app .risk-category.sales .risk-category-header { background: #9b59b6; }
+.scenario-app .risk-category.marketing .risk-category-header { background: #1abc9c; }
+
+.scenario-app .risk-category-content {
+    padding: clamp(10px, 2vw, 14px);
+}
+
+.scenario-app .risk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: clamp(10px, 2vw, 12px);
+    background: #fafbfc;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.scenario-app .risk-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.scenario-app .risk-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.scenario-app .risk-item-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 3px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+}
+
+.scenario-app .risk-item-desc {
+    font-size: clamp(0.75rem, 1.6vw, 0.8rem);
+    color: #666;
+}
+
+.scenario-app .risk-ratings {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.scenario-app .risk-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: clamp(0.7rem, 1.5vw, 0.75rem);
+}
+
+.scenario-app .risk-rating select {
+    padding: 3px 6px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: clamp(0.7rem, 1.5vw, 0.75rem);
+    font-family: inherit;
+}
+
+.scenario-app .form-group {
+    margin-bottom: 18px;
+}
+
+.scenario-app .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2c3e50;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+}
+
+.scenario-app .form-group textarea {
+    width: 100%;
+    padding: clamp(10px, 2vw, 12px);
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.2s;
+}
+
+.scenario-app .form-group textarea:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.scenario-app .char-count {
+    text-align: right;
+    font-size: clamp(0.7rem, 1.5vw, 0.75rem);
+    color: #999;
+    margin-top: 4px;
+}
+
+.scenario-app .char-count.warning {
+    color: #e74c3c;
+}
+
+.scenario-app .priority-list {
+    list-style: none;
+}
+
+.scenario-app .priority-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: clamp(10px, 2vw, 12px);
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.scenario-app .priority-number {
+    width: 28px;
+    height: 28px;
+    background: #3498db;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.scenario-app .priority-select {
+    flex: 1;
+    padding: clamp(8px, 1.5vw, 10px);
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+    font-family: inherit;
+    min-width: 0;
+}
+
+.scenario-app .recommendation-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.scenario-app .recommendation-option {
+    padding: clamp(12px, 2vw, 16px);
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    background: white;
+}
+
+.scenario-app .recommendation-option:hover {
+    border-color: #3498db;
+    background: #f8f9fa;
+}
+
+.scenario-app .recommendation-option.selected {
+    border-color: #3498db;
+    background: #e8f4fc;
+}
+
+.scenario-app .recommendation-option input {
+    display: none;
+}
+
+.scenario-app .recommendation-option .icon {
+    font-size: 1.3rem;
+    margin-bottom: 6px;
+}
+
+.scenario-app .recommendation-option .label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+}
+
+.scenario-app .dd-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+}
+
+.scenario-app .dd-item input[type="text"] {
+    flex: 1;
+    padding: clamp(8px, 1.5vw, 10px);
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+    font-family: inherit;
+    min-width: 0;
+}
+
+.scenario-app .dd-item input[type="text"]:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.scenario-app .dd-number {
+    width: 24px;
+    height: 24px;
+    background: #e0e0e0;
+    color: #666;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 8px;
+}
+
+.scenario-app .btn {
+    padding: clamp(10px, 2vw, 12px) clamp(16px, 3vw, 20px);
+    border: none;
+    border-radius: 6px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.scenario-app .btn-primary {
+    background: #3498db;
+    color: white;
+}
+
+.scenario-app .btn-primary:hover {
+    background: #2980b9;
+}
+
+.scenario-app .btn-secondary {
+    background: #e0e0e0;
+    color: #333;
+}
+
+.scenario-app .btn-secondary:hover {
+    background: #d0d0d0;
+}
+
+.scenario-app .btn-success {
+    background: #2ecc71;
+    color: white;
+}
+
+.scenario-app .btn-success:hover {
+    background: #27ae60;
+}
+
+.scenario-app .btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.scenario-app .results-summary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: clamp(16px, 3vw, 24px);
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.scenario-app .results-summary h3 {
+    margin-bottom: 14px;
+    color: white;
+}
+
+.scenario-app .score-display {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.scenario-app .score-item {
+    background: rgba(255,255,255,0.15);
+    padding: clamp(12px, 2vw, 16px) clamp(16px, 3vw, 24px);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.scenario-app .score-value {
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    font-weight: 700;
+}
+
+.scenario-app .score-label {
+    font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+    opacity: 0.9;
+}
+
+.scenario-app .model-answer {
+    display: none;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: clamp(14px, 2vw, 18px);
+    margin-top: 16px;
+    font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+}
+
+.scenario-app .model-answer.visible {
+    display: block;
+}
+
+.scenario-app .model-answer h4 {
+    color: #2e7d32;
+    margin-bottom: 10px;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+}
+
+.scenario-app .model-answer ol,
+.scenario-app .model-answer ul {
+    margin-left: 18px;
+    color: #555;
+}
+
+.scenario-app .model-answer li {
+    margin-bottom: 6px;
+}
+
+.scenario-app .model-answer p {
+    color: #555;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+</style>
+
+<div class="scenario-app" id="scenarioApp">
+    <!-- Header -->
+    <div class="app-header">
+        <h1>🏠 Property Risk Assessment Exercise</h1>
+        <div class="scenario-title">
+            <span>Scenario: The Tree-Change Dreamer</span>
+            <span class="difficulty-badge">INTERMEDIATE</span>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" data-progress-fill></div>
+        </div>
+        <div class="progress-steps">
+            <span class="progress-step active" data-step-index="0">Scenario</span>
+            <span class="progress-step" data-step-index="1">Risks</span>
+            <span class="progress-step" data-step-index="2">Priority</span>
+            <span class="progress-step" data-step-index="3">Recommend</span>
+            <span class="progress-step" data-step-index="4">Communicate</span>
+            <span class="progress-step" data-step-index="5">Results</span>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-nav-panel="scenario">📋 Scenario</button>
+        <button class="nav-tab" data-nav-panel="partA">Part A</button>
+        <button class="nav-tab" data-nav-panel="partB">Part B</button>
+        <button class="nav-tab" data-nav-panel="partC">Part C</button>
+        <button class="nav-tab" data-nav-panel="partD">Part D</button>
+        <button class="nav-tab" data-nav-panel="results">📊 Results</button>
+    </div>
+
+    <!-- Panel: Scenario -->
+    <div class="panel active" data-panel="scenario">
+        <h2>📋 Read the Scenario</h2>
+        
+        <div class="info-card">
+            <h4>Client Profile</h4>
+            <p><strong>Kevin Patterson (54)</strong> — Senior accountant, $135,000/year<br>
+            <strong>Diane Patterson (52)</strong> — Part-time teacher aide, $42,000/year<br>
+            <strong>Combined Income:</strong> $177,000</p>
+        </div>
+
+        <div class="collapsible open">
+            <div class="collapsible-header">
+                <span>💰 Financial Situation</span>
+                <span class="icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <ul>
+                    <li>Own Sydney home (Inner West) — value ~$1.6M, mortgage $380,000</li>
+                    <li>Super balances: Kevin $520,000, Diane $185,000</li>
+                    <li>Savings available for deposit: <strong>$120,000</strong></li>
+                    <li>Pre-approved for $500,000 loan (80% LVR)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="collapsible">
+            <div class="collapsible-header">
+                <span>🏡 The Property — 14 Wattle St, Mudgee</span>
+                <span class="icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <p><strong>Asking Price:</strong> $595,000<br>
+                <strong>Type:</strong> 4 bed, 2 bath house on 850m² (built 1995)<br>
+                <strong>Features:</strong> Renovated kitchen/bathroom 2019, ducted A/C, large shed</p>
+                
+                <h4 style="margin-top: 14px; font-style: normal;">Agent's Claims:</h4>
+                <ul>
+                    <li>"Rental estimate $520-$550 per week"</li>
+                    <li>"Mudgee is booming — wine tourism and tree-changers driving prices"</li>
+                    <li>"Similar house sold for $620,000 two months ago"</li>
+                    <li>"3 groups through on Saturday, expecting offers by Wednesday"</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="collapsible">
+            <div class="collapsible-header">
+                <span>📊 Market Data</span>
+                <span class="icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Current</th>
+                            <th>12mo Ago</th>
+                            <th>3yrs Ago</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Median price</td>
+                            <td>$580,000</td>
+                            <td>$485,000</td>
+                            <td>$385,000</td>
+                        </tr>
+                        <tr>
+                            <td>Annual growth</td>
+                            <td>+19.6%</td>
+                            <td>+26%</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td>Vacancy rate</td>
+                            <td>1.2%</td>
+                            <td>0.8%</td>
+                            <td>2.1%</td>
+                        </tr>
+                        <tr>
+                            <td>Gross yield</td>
+                            <td>4.5%</td>
+                            <td>5.2%</td>
+                            <td>5.8%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top: 14px; font-style: normal;">Economic Profile:</h4>
+                <ul>
+                    <li>Population ~12,500</li>
+                    <li>Key industries: Wine/tourism, agriculture, <strong>coal mining</strong></li>
+                    <li>Major employer: Ulan Coal Mine — ~800 jobs</li>
+                    <li>Mine announced 5-year extension</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="collapsible">
+            <div class="collapsible-header">
+                <span>🔍 Building Inspection Summary</span>
+                <span class="icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <ul>
+                    <li><strong>Roof:</strong> Good condition, minor repointing (~$2,000)</li>
+                    <li><strong>Stumps:</strong> May need restumping within 5 years ($15,000-$25,000)</li>
+                    <li><strong>Electrical:</strong> Updated 2019</li>
+                    <li><strong>Pest:</strong> No active termites, but <strong>termite risk area</strong></li>
+                    <li><strong>Overall:</strong> "Fair to good condition for age"</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="collapsible">
+            <div class="collapsible-header">
+                <span>💵 Cash Flow Projection</span>
+                <span class="icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <table class="data-table">
+                    <tbody>
+                        <tr><td>Rental income (48 wks @ $500)</td><td>$24,000</td></tr>
+                        <tr><td>Loan repayments (P&I)</td><td>-$37,920</td></tr>
+                        <tr><td>Management, rates, insurance, maintenance</td><td>-$10,320</td></tr>
+                        <tr style="font-weight: bold; background: #fff3cd;">
+                            <td>Annual Cash Flow</td>
+                            <td style="color: #c0392b;">-$24,240</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 10px; font-size: 0.85rem; color: #666;">
+                    <strong>Note:</strong> They need $144,000 but only have $120,000 — shortfall of $24,000.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-card client-quote" style="margin-top: 18px;">
+            <h4>📞 Kevin's Phone Call</h4>
+            <p>"We've finally found one we both like. Diane's ready to put in an offer tonight — she's worried we'll miss it."</p>
+            <p>"I know I've been slow to act, but this feels right. Mudgee's got everything we want for retirement."</p>
+            <p>"The only thing making me nervous is... we'd be stretching on the deposit. And I'm not sure what happens if the mine closes, or if the tourism thing is just a COVID bubble."</p>
+            <p><strong>"What do you think? Should we go for it?"</strong></p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" data-goto-panel="partA">Begin Assessment →</button>
+        </div>
+    </div>
+
+    <!-- Panel: Part A - Risk Identification -->
+    <div class="panel" data-panel="partA">
+        <h2>Part A: Identify Risks (40%)</h2>
+        <p style="margin-bottom: 16px; color: #666; font-size: 0.9rem;">Select the risks you identify and rate their likelihood and impact.</p>
+
+        <!-- Acquisition Risk -->
+        <div class="risk-category acquisition">
+            <div class="risk-category-header">
+                <span>🔍</span> Acquisition Risk
+            </div>
+            <div class="risk-category-content">
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="a1">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Market Timing / Cycle Position</div>
+                        <div class="risk-item-desc">50%+ growth in 3 years may indicate peak of cycle</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="a2">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Valuation / Sydney Buyer Premium</div>
+                        <div class="risk-item-desc">Sydney buyers paying 12% above median — risk of overpaying</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="a3">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Unverified Agent Claims</div>
+                        <div class="risk-item-desc">"Similar sale at $620k" and rental estimate need verification</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Finance Risk -->
+        <div class="risk-category finance">
+            <div class="risk-category-header">
+                <span>💳</span> Finance Risk
+            </div>
+            <div class="risk-category-content">
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="f1">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Deposit Shortfall</div>
+                        <div class="risk-item-desc">$24,000 gap requires LMI or equity release</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="f2">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Negative Cash Flow</div>
+                        <div class="risk-item-desc">-$24,240/year out of pocket required</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="f3">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Interest Rate Sensitivity</div>
+                        <div class="risk-item-desc">+2% adds $8,220/year to repayments</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="f4">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Pre-Retirement Timing</div>
+                        <div class="risk-item-desc">Taking on debt 5-7 years before Kevin stops working</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Construction Risk -->
+        <div class="risk-category construction">
+            <div class="risk-category-header">
+                <span>🏗️</span> Construction Risk
+            </div>
+            <div class="risk-category-content">
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="c1">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Restumping Required</div>
+                        <div class="risk-item-desc">$15,000-$25,000 potential expense within 5 years</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="c2">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Termite Risk Area</div>
+                        <div class="risk-item-desc">Ongoing inspection and potential treatment costs</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Risk -->
+        <div class="risk-category sales">
+            <div class="risk-category-header">
+                <span>🏷️</span> Sales Risk
+            </div>
+            <div class="risk-category-content">
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="s1">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Economic Concentration — Mining</div>
+                        <div class="risk-item-desc">Significant employment from Ulan Coal Mine; if it closes, demand falls</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="s2">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Tourism Sustainability</div>
+                        <div class="risk-item-desc">Is growth structural or a COVID-driven bubble?</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="s3">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Regional Market Liquidity</div>
+                        <div class="risk-item-desc">Harder to sell quickly than metro; fewer buyers</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marketing Risk -->
+        <div class="risk-category marketing">
+            <div class="risk-category-header">
+                <span>📢</span> Marketing Risk
+            </div>
+            <div class="risk-category-content">
+                <div class="risk-item">
+                    <input type="checkbox" data-risk="m1">
+                    <div class="risk-item-content">
+                        <div class="risk-item-title">Rental Market Competition</div>
+                        <div class="risk-item-desc">If tree-change trend reverses, more rentals competing</div>
+                        <div class="risk-ratings">
+                            <div class="risk-rating">
+                                <label>Likelihood:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                            <div class="risk-rating">
+                                <label>Impact:</label>
+                                <select><option value="">-</option><option>Low</option><option>Medium</option><option>High</option></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" data-goto-panel="scenario">← Back</button>
+            <button class="btn btn-primary" data-goto-panel="partB">Continue →</button>
+        </div>
+    </div>
+
+    <!-- Panel: Part B - Prioritisation -->
+    <div class="panel" data-panel="partB">
+        <h2>Part B: Prioritise Top 3 Risks (20%)</h2>
+        <p style="margin-bottom: 16px; color: #666; font-size: 0.9rem;">Select the three most important risks for the Pattersons.</p>
+
+        <ul class="priority-list">
+            <li class="priority-item">
+                <div class="priority-number">1</div>
+                <select class="priority-select" data-priority="1">
+                    <option value="">Select highest priority risk...</option>
+                    <option value="market-timing">Market Timing / Cycle Position</option>
+                    <option value="valuation-premium">Valuation / Sydney Buyer Premium</option>
+                    <option value="deposit-shortfall">Deposit Shortfall</option>
+                    <option value="negative-cashflow">Negative Cash Flow</option>
+                    <option value="pre-retirement">Pre-Retirement Timing</option>
+                    <option value="restumping">Restumping Required</option>
+                    <option value="economic-concentration">Economic Concentration — Mining</option>
+                    <option value="tourism-sustainability">Tourism Sustainability</option>
+                    <option value="regional-liquidity">Regional Market Liquidity</option>
+                </select>
+            </li>
+            <li class="priority-item">
+                <div class="priority-number">2</div>
+                <select class="priority-select" data-priority="2">
+                    <option value="">Select second priority...</option>
+                    <option value="market-timing">Market Timing / Cycle Position</option>
+                    <option value="valuation-premium">Valuation / Sydney Buyer Premium</option>
+                    <option value="deposit-shortfall">Deposit Shortfall</option>
+                    <option value="negative-cashflow">Negative Cash Flow</option>
+                    <option value="pre-retirement">Pre-Retirement Timing</option>
+                    <option value="restumping">Restumping Required</option>
+                    <option value="economic-concentration">Economic Concentration — Mining</option>
+                    <option value="tourism-sustainability">Tourism Sustainability</option>
+                    <option value="regional-liquidity">Regional Market Liquidity</option>
+                </select>
+            </li>
+            <li class="priority-item">
+                <div class="priority-number">3</div>
+                <select class="priority-select" data-priority="3">
+                    <option value="">Select third priority...</option>
+                    <option value="market-timing">Market Timing / Cycle Position</option>
+                    <option value="valuation-premium">Valuation / Sydney Buyer Premium</option>
+                    <option value="deposit-shortfall">Deposit Shortfall</option>
+                    <option value="negative-cashflow">Negative Cash Flow</option>
+                    <option value="pre-retirement">Pre-Retirement Timing</option>
+                    <option value="restumping">Restumping Required</option>
+                    <option value="economic-concentration">Economic Concentration — Mining</option>
+                    <option value="tourism-sustainability">Tourism Sustainability</option>
+                    <option value="regional-liquidity">Regional Market Liquidity</option>
+                </select>
+            </li>
+        </ul>
+
+        <div class="form-group">
+            <label>Explain your reasoning:</label>
+            <textarea data-field="priorityReasoning" placeholder="Why do these three matter most for Kevin and Diane?"></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" data-goto-panel="partA">← Back</button>
+            <button class="btn btn-primary" data-goto-panel="partC">Continue →</button>
+        </div>
+    </div>
+
+    <!-- Panel: Part C - Recommendations -->
+    <div class="panel" data-panel="partC">
+        <h2>Part C: Recommendations (20%)</h2>
+
+        <h3>Your Recommendation</h3>
+        <div class="recommendation-options">
+            <label class="recommendation-option" data-recommendation="proceed">
+                <input type="radio" name="recommendation" value="proceed">
+                <div class="icon">✅</div>
+                <div class="label">Proceed</div>
+            </label>
+            <label class="recommendation-option" data-recommendation="proceed-conditions">
+                <input type="radio" name="recommendation" value="proceed-conditions">
+                <div class="icon">⚠️</div>
+                <div class="label">Proceed with Conditions</div>
+            </label>
+            <label class="recommendation-option" data-recommendation="do-not-proceed">
+                <input type="radio" name="recommendation" value="do-not-proceed">
+                <div class="icon">🛑</div>
+                <div class="label">Do Not Proceed</div>
+            </label>
+            <label class="recommendation-option" data-recommendation="need-info">
+                <input type="radio" name="recommendation" value="need-info">
+                <div class="icon">❓</div>
+                <div class="label">Need More Info</div>
+            </label>
+        </div>
+
+        <h3>Five Due Diligence Actions</h3>
+        <div class="dd-item">
+            <span class="dd-number">1</span>
+            <input type="text" data-dd="1" placeholder="e.g., Get independent rental appraisal">
+        </div>
+        <div class="dd-item">
+            <span class="dd-number">2</span>
+            <input type="text" data-dd="2" placeholder="Specific action...">
+        </div>
+        <div class="dd-item">
+            <span class="dd-number">3</span>
+            <input type="text" data-dd="3" placeholder="Specific action...">
+        </div>
+        <div class="dd-item">
+            <span class="dd-number">4</span>
+            <input type="text" data-dd="4" placeholder="Specific action...">
+        </div>
+        <div class="dd-item">
+            <span class="dd-number">5</span>
+            <input type="text" data-dd="5" placeholder="Specific action...">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" data-goto-panel="partB">← Back</button>
+            <button class="btn btn-primary" data-goto-panel="partD">Continue →</button>
+        </div>
+    </div>
+
+    <!-- Panel: Part D - Communication -->
+    <div class="panel" data-panel="partD">
+        <h2>Part D: Client Communication (20%)</h2>
+
+        <div class="info-card client-quote">
+            <h4>Kevin's Question</h4>
+            <p>"What do you think? Should we go for it?"</p>
+        </div>
+
+        <div class="form-group">
+            <label>Draft your response (150-200 words)</label>
+            <textarea data-field="clientResponse" placeholder="• Acknowledge both perspectives
+• Address urgency appropriately  
+• Raise key concerns
+• Provide clear next steps" style="min-height: 180px;"></textarea>
+            <div class="char-count" data-char-count>0 words</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" data-goto-panel="partC">← Back</button>
+            <button class="btn btn-success" data-action="submit">Submit ✓</button>
+        </div>
+    </div>
+
+    <!-- Panel: Results -->
+    <div class="panel" data-panel="results">
+        <h2>📊 Results</h2>
+
+        <div class="results-summary">
+            <h3>Your Performance</h3>
+            <div class="score-display">
+                <div class="score-item">
+                    <div class="score-value" data-score="risks">0/13</div>
+                    <div class="score-label">Risks Identified</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" data-score="priority">0/3</div>
+                    <div class="score-label">Priorities Matched</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" data-score="dd">0/5</div>
+                    <div class="score-label">DD Items</div>
+                </div>
+            </div>
+        </div>
+
+        <h3>Model Answer — Top 3 Risks</h3>
+        <div class="model-answer visible">
+            <h4>✓ Expert Assessment</h4>
+            <ol>
+                <li><strong>Market timing / valuation</strong> — 50%+ growth in 3 years is extreme. High risk of buying at peak.</li>
+                <li><strong>Pre-retirement finance stretch</strong> — $24k/year negative cash flow when Kevin retires in 5-7 years.</li>
+                <li><strong>Economic concentration</strong> — Mining and tourism dependence creates volatility risk.</li>
+            </ol>
+        </div>
+
+        <h3 style="margin-top: 20px;">Model Answer — Due Diligence</h3>
+        <div class="model-answer visible">
+            <h4>✓ Recommended Actions</h4>
+            <ol>
+                <li>Independent rental appraisal from 2 local property managers</li>
+                <li>Commission independent valuation before offering</li>
+                <li>Research mine's long-term outlook beyond 5-year extension</li>
+                <li>Model cash flow at Kevin's retirement income level</li>
+                <li>Get restumping quotes before purchase</li>
+            </ol>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" data-action="reset">🔄 Try Again</button>
+            <button class="btn btn-secondary" data-goto-panel="scenario">Review Scenario</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// LMS-Compatible Script - Uses Event Delegation (no inline handlers)
+(function() {
+    'use strict';
+    
+    // Wait for DOM to be ready
+    function initScenarioApp() {
+        var app = document.getElementById('scenarioApp');
+        if (!app) {
+            // Try again if not found yet
+            setTimeout(initScenarioApp, 100);
+            return;
+        }
+
+        var panelNames = ['scenario', 'partA', 'partB', 'partC', 'partD', 'results'];
+
+        // Navigate to panel
+        function goToPanel(panelId) {
+            // Hide all panels
+            var panels = app.querySelectorAll('[data-panel]');
+            for (var i = 0; i < panels.length; i++) {
+                panels[i].classList.remove('active');
+            }
+            
+            // Show target panel
+            var targetPanel = app.querySelector('[data-panel="' + panelId + '"]');
+            if (targetPanel) {
+                targetPanel.classList.add('active');
+            }
+
+            // Update nav tabs
+            var navTabs = app.querySelectorAll('[data-nav-panel]');
+            for (var i = 0; i < navTabs.length; i++) {
+                navTabs[i].classList.remove('active');
+                if (navTabs[i].getAttribute('data-nav-panel') === panelId) {
+                    navTabs[i].classList.add('active');
+                }
+            }
+
+            // Update progress
+            var currentIndex = panelNames.indexOf(panelId);
+            var progress = (currentIndex / (panelNames.length - 1)) * 100;
+            var progressFill = app.querySelector('[data-progress-fill]');
+            if (progressFill) {
+                progressFill.style.width = progress + '%';
+            }
+
+            // Update step indicators
+            var steps = app.querySelectorAll('[data-step-index]');
+            for (var i = 0; i < steps.length; i++) {
+                var stepIndex = parseInt(steps[i].getAttribute('data-step-index'));
+                steps[i].classList.remove('active', 'completed');
+                if (stepIndex < currentIndex) {
+                    steps[i].classList.add('completed');
+                }
+                if (stepIndex === currentIndex) {
+                    steps[i].classList.add('active');
+                }
+            }
+
+            // Scroll to app
+            app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Submit assessment
+        function submitAssessment() {
+            // Count risks
+            var risksChecked = app.querySelectorAll('[data-risk]:checked').length;
+            var riskScore = app.querySelector('[data-score="risks"]');
+            if (riskScore) {
+                riskScore.textContent = risksChecked + '/13';
+            }
+
+            // Check priorities
+            var goodPriorities = ['market-timing', 'pre-retirement', 'economic-concentration', 'valuation-premium', 'negative-cashflow'];
+            var matches = 0;
+            for (var i = 1; i <= 3; i++) {
+                var select = app.querySelector('[data-priority="' + i + '"]');
+                if (select && goodPriorities.indexOf(select.value) !== -1) {
+                    matches++;
+                }
+            }
+            var priorityScore = app.querySelector('[data-score="priority"]');
+            if (priorityScore) {
+                priorityScore.textContent = Math.min(matches, 3) + '/3';
+            }
+
+            // Count DD items
+            var ddCount = 0;
+            for (var i = 1; i <= 5; i++) {
+                var input = app.querySelector('[data-dd="' + i + '"]');
+                if (input && input.value.trim().length > 10) {
+                    ddCount++;
+                }
+            }
+            var ddScore = app.querySelector('[data-score="dd"]');
+            if (ddScore) {
+                ddScore.textContent = ddCount + '/5';
+            }
+
+            goToPanel('results');
+        }
+
+        // Reset assessment
+        function resetAssessment() {
+            // Uncheck all risks
+            var checkboxes = app.querySelectorAll('[data-risk]');
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = false;
+            }
+
+            // Reset selects
+            var selects = app.querySelectorAll('select');
+            for (var i = 0; i < selects.length; i++) {
+                selects[i].selectedIndex = 0;
+            }
+
+            // Reset textareas
+            var textareas = app.querySelectorAll('textarea');
+            for (var i = 0; i < textareas.length; i++) {
+                textareas[i].value = '';
+            }
+
+            // Reset DD inputs
+            for (var i = 1; i <= 5; i++) {
+                var input = app.querySelector('[data-dd="' + i + '"]');
+                if (input) {
+                    input.value = '';
+                }
+            }
+
+            // Reset recommendations
+            var recOptions = app.querySelectorAll('.recommendation-option');
+            for (var i = 0; i < recOptions.length; i++) {
+                recOptions[i].classList.remove('selected');
+            }
+
+            // Reset word count
+            var charCount = app.querySelector('[data-char-count]');
+            if (charCount) {
+                charCount.textContent = '0 words';
+                charCount.classList.remove('warning');
+            }
+
+            goToPanel('scenario');
+        }
+
+        // Update word count
+        function updateWordCount(textarea) {
+            var text = textarea.value.trim();
+            var words = text.length > 0 ? text.split(/\s+/).length : 0;
+            var charCount = app.querySelector('[data-char-count]');
+            if (charCount) {
+                charCount.textContent = words + ' words';
+                if (words < 150 || words > 200) {
+                    charCount.classList.add('warning');
+                } else {
+                    charCount.classList.remove('warning');
+                }
+            }
+        }
+
+        // EVENT DELEGATION - Single click handler on app container
+        app.addEventListener('click', function(e) {
+            var target = e.target;
+
+            // Check for button with data-goto-panel
+            var gotoBtn = target.closest('[data-goto-panel]');
+            if (gotoBtn) {
+                e.preventDefault();
+                goToPanel(gotoBtn.getAttribute('data-goto-panel'));
+                return;
+            }
+
+            // Check for nav tab
+            var navTab = target.closest('[data-nav-panel]');
+            if (navTab) {
+                e.preventDefault();
+                goToPanel(navTab.getAttribute('data-nav-panel'));
+                return;
+            }
+
+            // Check for progress step
+            var stepEl = target.closest('[data-step-index]');
+            if (stepEl) {
+                e.preventDefault();
+                var stepIndex = parseInt(stepEl.getAttribute('data-step-index'));
+                goToPanel(panelNames[stepIndex]);
+                return;
+            }
+
+            // Check for collapsible header
+            var collapsibleHeader = target.closest('.collapsible-header');
+            if (collapsibleHeader) {
+                e.preventDefault();
+                var collapsible = collapsibleHeader.closest('.collapsible');
+                if (collapsible) {
+                    collapsible.classList.toggle('open');
+                }
+                return;
+            }
+
+            // Check for recommendation option
+            var recOption = target.closest('.recommendation-option');
+            if (recOption) {
+                var allOptions = app.querySelectorAll('.recommendation-option');
+                for (var i = 0; i < allOptions.length; i++) {
+                    allOptions[i].classList.remove('selected');
+                }
+                recOption.classList.add('selected');
+                var radio = recOption.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                }
+                return;
+            }
+
+            // Check for submit action
+            var submitBtn = target.closest('[data-action="submit"]');
+            if (submitBtn) {
+                e.preventDefault();
+                submitAssessment();
+                return;
+            }
+
+            // Check for reset action
+            var resetBtn = target.closest('[data-action="reset"]');
+            if (resetBtn) {
+                e.preventDefault();
+                resetAssessment();
+                return;
+            }
+        });
+
+        // Word count listener
+        var clientResponse = app.querySelector('[data-field="clientResponse"]');
+        if (clientResponse) {
+            clientResponse.addEventListener('input', function() {
+                updateWordCount(this);
+            });
+        }
+
+        // Mark as initialized
+        app.setAttribute('data-initialized', 'true');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScenarioApp);
+    } else {
+        initScenarioApp();
+    }
+})();
+</script>
